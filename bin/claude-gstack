@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# claude-gstack: start Claude Code in the current directory with this lab's
+# gstack loaded for this session only (skills via --add-dir, hooks via --settings).
+# Nothing is written to ~/.claude or to the current project.
+#
+# Usage:
+#   cd ~/code/some-project && claude-gstack     # interactive session
+#   claude-gstack -p "/review"                  # extra claude flags pass through
+set -euo pipefail
+
+gstack_lab_directory="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+
+exec claude \
+  --add-dir "$gstack_lab_directory" \
+  --settings "$gstack_lab_directory/.claude/settings.json" \
+  "$@"

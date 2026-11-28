@@ -1,0 +1,7 @@
+# Generated on each machine by bin/setup-lab (they hold absolute paths).
+/.claude/*
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/gstack/
+
+.DS_Store

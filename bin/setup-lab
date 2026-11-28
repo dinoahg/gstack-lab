@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# setup-lab: build gstack and register its skills and hooks inside this lab,
+# never in ~/.claude. Run after cloning, after moving the folder, and after
+# pulling a new gstack version. Extra arguments go to gstack's ./setup.
+#
+# Usage:
+#   bin/setup-lab                          # build, link skills, write .claude/settings.json
+#   bin/setup-lab --no-destructive-guard   # any gstack ./setup flag passes through
+set -euo pipefail
+
+gstack_lab_directory="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+
+# gstack writes hooks to $CLAUDE_CONFIG_DIR/settings.json and treats
+# $CLAUDE_CONFIG_DIR/skills/gstack as its stable install; point both at this lab.
+cd "$gstack_lab_directory/.claude/skills/gstack"
+CLAUDE_CONFIG_DIR="$gstack_lab_directory/.claude" ./setup --plan-tune-hooks "$@"
