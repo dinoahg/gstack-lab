@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# update-gstack: sync the vendored gstack with Garry Tan's upstream, then rebuild.
+# Creates a commit; review it and `git push` when happy.
+#
+# Usage:
+#   bin/update-gstack           # pull upstream main
+#   bin/update-gstack v1.105.0  # pull a specific branch or tag
+set -euo pipefail
+
+upstream_repository="https://github.com/garrytan/gstack.git"
+upstream_reference="${1:-main}"
+gstack_lab_directory="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+
+cd "$gstack_lab_directory"
+if [ -n "$(git status --porcelain)" ]; then
+  echo "update-gstack: commit or stash your changes first." >&2
+  exit 1
+fi
+
+git subtree pull --prefix .claude/skills/gstack "$upstream_repository" "$upstream_reference" --squash \
+  -m "Update gstack from upstream $upstream_reference"
+"$gstack_lab_directory/bin/setup-lab"
+
+echo "Updated to gstack $(cat .claude/skills/gstack/VERSION). Review with 'git log -p -1', then 'git push'."
